@@ -41,11 +41,11 @@ Frontend em http://localhost:5173 e backend em http://localhost:8000 (`/docs`).
 
 | Indicador | Saudável | Atenção | Crítico |
 |---|---|---|---|
-| CAGR de Receita | ≥ 8% | 4% a 7,9% | < 4% |
-| Endividamento Geral | ≤ 1,5x | 1,51x a 2,5x | > 2,5x |
-| Custo do Futebol | ≤ 55% | 55,1% a 70% | > 70% |
-| Concentração de Receita | < 40% | 40% a 60% | > 60% |
-| Eficiência Esportiva (CBF e CONMEBOL) | desvio ≥ 0% | -20% a -0,1% | < -20% |
+| CAGR de Receita | > 8% | ≥ 4% e ≤ 8% | < 4% |
+| Endividamento Geral | < 1,5x | ≥ 1,5x e ≤ 2,5x | > 2,5x |
+| Custo do Futebol | < 55% | ≥ 55% e ≤ 70% | > 70% |
+| Concentração de Receita | < 40% | ≥ 40% e ≤ 60% | > 60% |
+| Eficiência Esportiva (CBF e CONMEBOL) | desvio ≥ 0% | desvio ≥ -20% e < 0% | desvio < -20% |
 
 A Eficiência Esportiva compara o ano com a média do próprio clube.
 
