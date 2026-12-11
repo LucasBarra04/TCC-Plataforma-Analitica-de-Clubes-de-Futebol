@@ -1,12 +1,50 @@
 # Plataforma Analítica de Clubes de Futebol
 
-TCC - Sistemas de Informação, UniAcademia
+TCC de Sistemas de Informação (UniAcademia)
 
-**Camadas:** Google Sheets + Apps Script (dados e API) → FastAPI (backend) → React + TypeScript (frontend).
+Finanças e Desempenho no Futebol Brasileiro: uma abordagem via Business Intelligence
 
-Base de dados: [planilha do projeto](https://docs.google.com/spreadsheets/d/1ybyMyX7Ewatz3vl4T1Oc_DHPo4QydvJ6iIpP5U0dITY/edit)
+Cópia da planilha e do Apps Script em `copia-script-e-dados/`. 
 
-## 1 Como executar
+As demonstrações financeiras usadas ficam em `fontes/nomeDoClube/`.
+
+## Tecnologias
+
+| Tecnologia | Versão | Função | Diretorio | Link |
+|---|---|---|---|---|
+| Google Sheets | Web | Guarda os dados | Planilha e `copia-script-e-dados/*.xlsx` | https://docs.google.com/spreadsheets/ |
+| Google Apps Script | Web | Transforma a planilha em API | `copia-script-e-dados/codigo.gs` | https://developers.google.com/apps-script |
+| Python | 3.12+ | Backend | `main.py`, `services/` | https://www.python.org |
+| FastAPI | 0.115.6 | Rotas `/api` | `main.py`, `routers/` | https://fastapi.tiangolo.com |
+| Uvicorn | 0.32.1 | Backend no ar | `package.json` | https://www.uvicorn.org |
+| Pydantic | 2.10.3 | Confere respostas | `models/` | https://pydantic.dev |
+| Requests | 2.32.3 | Busca os dados na API | `services/sheetsClient.py` | https://requests.readthedocs.io |
+| python-dotenv | 1.0.1 | Procura endereço no env | `config.py` | https://github.com/theskumar/python-dotenv |
+| NumPy | 2.2.0 | Contas com series de números | `services/calculos.py` | https://numpy.org |
+| SciPy | 1.14.1 | Pearson e Spearman | `services/analiseEstatistica.py` | https://scipy.org |
+| React | 19.2.8 | Telas | `frontend/src/` | https://react.dev |
+| TypeScript | 6.0.2 | Tipos nas telas | `frontend/src/` | https://www.typescriptlang.org |
+| Vite | 8.2.2 | Roda o front passa `/api` ao back | `frontend/vite.config.ts` | https://vite.dev |
+| TanStack Query | 5.102.8 | gerencia dados nas telas | `frontend/src/main.tsx`, `frontend/src/pages/` | https://tanstack.com/query |
+| React Router | 7.18.3 | Troca de telas | `frontend/src/App.tsx` | https://reactrouter.com |
+| Recharts | 3.10.1 | Gráficos | `frontend/src/pages/` | https://recharts.org |
+| Lucide React | 1.38.0 | Ícones | `frontend/src/components/` | https://lucide.dev |
+| concurrently | 9.1.0 | backend e frontend iniciam juntos | `package.json` | https://github.com/open-cli-tools/concurrently |
+
+## Estrutura
+
+| Caminho | Conteúdo |
+|---|---|
+| `config.py` | Endereço API, clubes, anos e limites faixas |
+| `services/motorRegras.py` | Faixas Saudável, Atenção e Crítico |
+| `services/analiseEstatistica.py` | Painel e as 12 correlações |
+| `services/pontuacaoFederacoes.py` | Pontuações CBF e CONMEBOL |
+| `services/sheetsClient.py` | Chamadas da API com cache 180s |
+| `resultados/resultados.py` | Resultados no terminal da Tabela 6 do artigo |
+| `frontend/src/pages/` | As 7 telas do sistema |
+| `fontes/` | Demonstrações financeiras dos clubes |
+
+## Como executar
 
 Requisitos: Python 3.12+ e Node.js 20+.
 
@@ -21,42 +59,43 @@ npm install
 npm run dev
 ```
 
-Frontend em http://localhost:5173 e backend em http://localhost:8000 (`/docs`).
+Frontend em http://localhost:5173 e backend em http://localhost:8000/docs.
 
-## 2 Dicionário de variáveis
+## Reproduzir Resultados
+
+Com o `venv` ativo, `python resultados/resultados.py` imprime os indicadores, as pontuações e as 12 correlações da Tabela 6.
+
+## Variáveis
 
 | Variável | Definição | Unidade |
 |---|---|---|
-| Receita Bruta | Receita total do exercício (futebol + clube social) | R$ mil |
-| Despesa Operacional | Custos das atividades e despesas operacionais (valor absoluto) | R$ mil |
-| Gasto com Contratações | Soma dos valores das entradas de atletas no ano (Transfermarkt) | € milhões |
+| Receita Bruta | Receita total (futebol + clube social) | R$ mil |
+| Despesa Operacional | Custos e despesas operacionais da DRE | R$ mil |
+| Gasto com Contratações | Soma das entradas de atletas no ano (Transfermarkt) | € milhões |
 | Endividamento Geral | Passivo Total / Receita Bruta | x |
 | Custo do Futebol | Despesa Operacional / Receita Bruta | % |
-| Concentração de Receita | Maior fonte da DRE / soma das fontes | % |
-| CAGR de Receita | Crescimento composto da Receita Bruta, janela trienal móvel | % a.a. |
-| Pontuação CBF | Brasileirão + Copa do Brasil (2021–2025), pesos de 5 (2025) a 1 (2021) | pontos |
-| Pontuação CONMEBOL | Libertadores + Sul-Americana (2018–2025), peso de 1,00 (2025) a 0,30 (2018) | pontos |
+| Concentração de Receita | Maior fonte / soma das fontes da DRE (mínimo 2) | % |
+| CAGR de Receita | Crescimento composto em janela de 3 anos | % a.a. |
+| Pontuação CBF | Brasileirão + Copa do Brasil, 2021 a 2025 | pontos |
+| Pontuação CONMEBOL | Libertadores + Sul-Americana, 2018 a 2025 | pontos |
 
-**Faixas do motor de regras**
+## Faixas do motor de regras
 
 | Indicador | Saudável | Atenção | Crítico |
 |---|---|---|---|
-| CAGR de Receita | > 8% | ≥ 4% e ≤ 8% | < 4% |
-| Endividamento Geral | < 1,5x | ≥ 1,5x e ≤ 2,5x | > 2,5x |
-| Custo do Futebol | < 55% | ≥ 55% e ≤ 70% | > 70% |
-| Concentração de Receita | < 40% | ≥ 40% e ≤ 60% | > 60% |
-| Eficiência Esportiva (CBF e CONMEBOL) | desvio ≥ 0% | desvio ≥ -20% e < 0% | desvio < -20% |
+| CAGR de Receita | > 8% | 4% a 8% | < 4% |
+| Endividamento Geral | < 1,5x | 1,5x a 2,5x | > 2,5x |
+| Custo do Futebol | < 55% | 55% a 70% | > 70% |
+| Concentração de Receita | < 40% | 40% a 60% | > 60% |
+| Eficiência Esportiva | desvio ≥ 0% | -20% a 0% | < -20% |
 
-A Eficiência Esportiva compara o ano com a média do próprio clube.
+## Tratamentos
 
-**Testes:** Pearson (r) e Spearman (rs) sobre o painel clube-ano (20 observações na CBF e 32 na CONMEBOL). H1 e H2 usam Receita Bruta, Despesa Operacional e Gasto com Contratações. H3 usa Endividamento Geral, Custo do Futebol e Concentração de Receita, e r < 0 com p < 0,05 favorece H3.
-
-## 3 Critérios de higienização
-
-- **Fontes:** demonstrações auditadas (financeiro), Transfermarkt (transferências) e federações (desempenho). Em divergência, prevalece a demonstração auditada.
-- **Ausentes:** célula vazia, `–` ou `-` vira `null`. Nada é preenchido por zero, média ou interpolação. O indicador sem dados aparece como N/D.
-- **Painel:** só entram clubes-ano com as duas variáveis disponíveis, e com menos de 4 pares a correlação não é calculada.
-- **Transferências:** movimentações sem valor (empréstimo, custo zero, fim de empréstimo) permanecem na lista com valor 0.
-- **Nomenclatura:** linhas equivalentes de cada clube são mapeadas para um mesmo nome (ex.: `Receita Bruta Operacional` do Palmeiras vira Receita Bruta).
-- **Unidades:** R$ mil nos dados financeiros e € milhões nas transferências, sem conversão. Os valores financeiros devem ser numéricos na célula.
-- **CAGR:** 2019 e 2020 usam janela de 1 e 2 anos. O CAGR trienal pleno começa em 2021.
+| Caso | Tratamento |
+|---|---|
+| Valor financeiro ausente | Fica N/D, sem preencher com zero ou média |
+| Transferência sem valor divulgado | Entra como 0 na soma do ano |
+| Divergência entre fontes | Vale a demonstração auditada |
+| Moedas | R$ mil e € milhões, sem correção pela inflação |
+| Painel clube-ano | Só anos com as duas variáveis; menos de 4 pares não gera correlação |
+| Flamengo 2025 | Prestação de contas em vídeo |
