@@ -17,8 +17,8 @@ const NOMES_INDICADOR: Record<string, string> = {
   endividamento: "Endividamento",
   custoFutebol: "Custo do Futebol",
   concentracaoReceita: "Concentração de Receita",
-  eficienciaEsportivaCbf: "Eficiência Esportiva CBF",
-  eficienciaEsportivaConmebol: "Eficiência Esportiva CONMEBOL",
+  eficienciaEsportivaCbf: "Desempenho Esportivo Relativo CBF",
+  eficienciaEsportivaConmebol: "Desempenho Esportivo Relativo CONMEBOL",
 };
 
 const ORDEM_FINANCEIRA = ["crescimentoReceita", "endividamento", "custoFutebol", "concentracaoReceita"];
@@ -85,10 +85,13 @@ export function DashboardPage() {
                 </>
               )
             )}
+            <p className="dashboard-page__nota">
+              Faixas Saudável, Atenção e Crítico: limites demonstrativos definidos pelo autor e ajustáveis
+            </p>
           </section>
 
           <aside className="dashboard-page__secundaria">
-            <h3 className="dashboard-page__secao-titulo">Eficiência Esportiva</h3>
+            <h3 className="dashboard-page__secao-titulo">Desempenho Esportivo Relativo</h3>
             <div className="cards-stack">
               {diagnostico.isLoading ? (
                 <>
@@ -99,6 +102,9 @@ export function DashboardPage() {
                 esportivos.map((card) => card && <CardGrande key={card.indicador} card={card} />)
               )}
             </div>
+            <p className="dashboard-page__nota">
+              Desvio da pontuação bruta do ano frente a média do clube
+            </p>
           </aside>
         </div>
       </div>

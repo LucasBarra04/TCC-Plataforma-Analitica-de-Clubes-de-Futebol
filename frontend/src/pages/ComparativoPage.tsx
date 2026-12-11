@@ -17,8 +17,8 @@ const INDICADORES_DIAGNOSTICO = [
   { indicador: "endividamento", label: "Endividamento" },
   { indicador: "custoFutebol", label: "Custo do Futebol" },
   { indicador: "concentracaoReceita", label: "Concentração de Receita" },
-  { indicador: "eficienciaEsportivaCbf", label: "Eficiência Esportiva CBF" },
-  { indicador: "eficienciaEsportivaConmebol", label: "Eficiência Esportiva CONMEBOL" },
+  { indicador: "eficienciaEsportivaCbf", label: "Desempenho Esportivo Relativo CBF" },
+  { indicador: "eficienciaEsportivaConmebol", label: "Desempenho Esportivo Relativo CONMEBOL" },
 ];
 
 const INDICADORES_FINANCEIROS = [

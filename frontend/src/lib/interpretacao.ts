@@ -21,15 +21,43 @@ const NOMES_VARIAVEL: Record<string, string> = {
   pontuacaoConmebolBruta: "desempenho CONMEBOL",
 };
 
+const LIMIAR = 0.05;
+const LIMIAR_INDICIO = 0.1;
+
 export function nomeVariavel(chave: string): string {
   return NOMES_VARIAVEL[chave] ?? chave;
+}
+
+function avaliarPar(r: ResultadoCorrelacao) {
+  const pearsonSig = r.pearsonP !== null && r.pearsonP < LIMIAR;
+  const spearmanSig = r.spearmanP !== null && r.spearmanP < LIMIAR;
+  const significativo = pearsonSig || spearmanSig;
+
+  const menorP = Math.min(r.pearsonP ?? 1, r.spearmanP ?? 1);
+  const indicioFraco = !significativo && menorP < LIMIAR_INDICIO;
+
+  const coefDirecao = pearsonSig || !spearmanSig ? r.pearsonR : r.spearmanR;
+  const positiva = (coefDirecao ?? 0) > 0;
+
+  let onde = "";
+  if (pearsonSig && spearmanSig) onde = "em Pearson e em Spearman";
+  else if (pearsonSig) onde = "só em Pearson";
+  else if (spearmanSig) onde = "só em Spearman";
+
+  return { significativo, indicioFraco, positiva, onde };
+}
+
+function formatarP(r: ResultadoCorrelacao): string {
+  const p = r.pearsonP !== null ? r.pearsonP.toFixed(3) : "N/D";
+  const ps = r.spearmanP !== null ? r.spearmanP.toFixed(3) : "N/D";
+  return `Pearson p=${p}; Spearman p=${ps}`;
 }
 
 export function interpretarResultado(r: ResultadoCorrelacao, tipo: "volume" | "qualidade"): Interpretacao {
   const varX = nomeVariavel(r.variavelX);
   const varY = nomeVariavel(r.variavelY);
 
-  if (r.pearsonR === null || r.pearsonP === null) {
+  if (r.pearsonP === null && r.spearmanP === null) {
     return {
       rotulo: "Sem resultado",
       texto: `Não foi possível calcular a correlação entre ${varX} e ${varY}. ${r.nota}`,
@@ -38,32 +66,37 @@ export function interpretarResultado(r: ResultadoCorrelacao, tipo: "volume" | "q
     };
   }
 
-  const significativo = r.pearsonP < 0.05;
-  const indicioFraco = !significativo && r.pearsonP < 0.1;
-  const positiva = r.pearsonR > 0;
+  const { significativo, indicioFraco, positiva, onde } = avaliarPar(r);
+  const ps = formatarP(r);
 
   if (tipo === "volume") {
-    if (significativo) {
+    if (significativo && positiva) {
       return {
         rotulo: "Favorece H2",
-        texto: `Associação estatisticamente significativa (p=${r.pearsonP.toFixed(3)}) entre ${varX} e ${varY}, ${
-          positiva ? "no sentido esperado: mais recurso, mais desempenho." : "no sentido inverso: mais recurso, menos desempenho."
-        }`,
+        texto: `Associação positiva e significativa ${onde} (${ps}) entre ${varX} e ${varY}: mais recurso aparece junto de mais desempenho.`,
         tom: "significativo",
         favorece: "H2",
+      };
+    }
+    if (significativo && !positiva) {
+      return {
+        rotulo: "Significativo, direção inesperada",
+        texto: `Associação negativa e significativa ${onde} (${ps}) entre ${varX} e ${varY}, o oposto do previsto em H2.`,
+        tom: "significativo",
+        favorece: "direcaoInesperada",
       };
     }
     if (indicioFraco) {
       return {
         rotulo: "Indício fraco",
-        texto: `p=${r.pearsonP.toFixed(3)} fica perto do limiar de significância, mas não passa. Com N=${r.n} isso não é conclusivo para nenhum dos dois lados.`,
+        texto: `${ps}: perto do limiar de 0,05, mas sem significância. Com N=${r.n}, não é conclusivo para nenhum dos lados.`,
         tom: "inconclusivo",
         favorece: "inconclusivo",
       };
     }
     return {
-      rotulo: "Favorece H1",
-      texto: `Sem associação estatisticamente significativa (p=${r.pearsonP.toFixed(3)}) entre ${varX} e ${varY}.`,
+      rotulo: "Sem evidência para rejeitar H1",
+      texto: `Sem associação estatisticamente significativa entre ${varX} e ${varY} (${ps}). Não há evidência suficiente para rejeitar H1.`,
       tom: "significativo",
       favorece: "H1",
     };
@@ -72,7 +105,7 @@ export function interpretarResultado(r: ResultadoCorrelacao, tipo: "volume" | "q
   if (significativo && !positiva) {
     return {
       rotulo: "Favorece H3",
-      texto: `Correlação negativa e significativa (p=${r.pearsonP.toFixed(3)}): mais ${varX} está associado a menor ${varY}. Como valor maior em ${varX} significa pior controle financeiro, isso favorece H3.`,
+      texto: `Associação negativa e significativa ${onde} (${ps}): mais ${varX} aparece junto de menor ${varY}. Como valor maior em ${varX} indica pior controle financeiro, isso favorece H3.`,
       tom: "significativo",
       favorece: "H3",
     };
@@ -80,7 +113,7 @@ export function interpretarResultado(r: ResultadoCorrelacao, tipo: "volume" | "q
   if (significativo && positiva) {
     return {
       rotulo: "Significativo, direção inesperada",
-      texto: `Correlação positiva e significativa (p=${r.pearsonP.toFixed(3)}) entre ${varX} e ${varY}, o oposto do sentido que favoreceria H3. Vale investigar e discutir esse resultado.`,
+      texto: `Associação positiva e significativa ${onde} (${ps}) entre ${varX} e ${varY}, o oposto do sentido que favoreceria H3.`,
       tom: "significativo",
       favorece: "direcaoInesperada",
     };
@@ -88,14 +121,14 @@ export function interpretarResultado(r: ResultadoCorrelacao, tipo: "volume" | "q
   if (indicioFraco) {
     return {
       rotulo: "Indício fraco",
-      texto: `p=${r.pearsonP.toFixed(3)} perto do limiar, mas não significativo com N=${r.n}.`,
+      texto: `${ps}: perto do limiar de 0,05, mas sem significância com N=${r.n}.`,
       tom: "inconclusivo",
       favorece: "inconclusivo",
     };
   }
   return {
     rotulo: "Sem associação",
-    texto: `Sem associação estatisticamente significativa (p=${r.pearsonP.toFixed(3)}) entre ${varX} e ${varY} nesta variável.`,
+    texto: `Sem associação estatisticamente significativa entre ${varX} e ${varY} (${ps}). Não há evidência suficiente para rejeitar a nulidade de H3.`,
     tom: "inconclusivo",
     favorece: "inconclusivo",
   };
